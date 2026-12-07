@@ -987,6 +987,10 @@ const fecharModalCadastro = () => {
   modalCadastro.value.aberto = false
 }
 
+const limparPrefixoProfessor = (nome) => {
+  return (nome || '').replace(/^[A-Za-z]+\d+\s*-\s*/, '').trim()
+}
+
 const professoresDisponiveisObj = computed(() => {
   return recursosExtras.value
     .filter(r => r.categoria === 'professor')
@@ -994,7 +998,7 @@ const professoresDisponiveisObj = computed(() => {
       const partes = r.nome.split('||')
       return { nome: partes[0], curso: partes[1] || '', originalNome: r.nome }
     })
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { sensitivity: 'base' }))
+    .sort((a, b) => limparPrefixoProfessor(a.nome).localeCompare(limparPrefixoProfessor(b.nome), 'pt-BR', { sensitivity: 'base' }))
 })
 const professoresDisponiveis = computed(() => professoresDisponiveisObj.value)
 const cursosDisponiveis = computed(() => recursosExtras.value
