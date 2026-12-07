@@ -786,8 +786,8 @@ const salasUnicas = computed(() => {
 const professoresUnicos = computed(() => {
   const set = new Set(reservas.value.map(r => r.professor).filter(Boolean))
   return Array.from(set).sort((a, b) => {
-    const limpoA = a.replace(/^P\d+\s*-\s*/i, '').trim().toLowerCase()
-    const limpoB = b.replace(/^P\d+\s*-\s*/i, '').trim().toLowerCase()
+    const limpoA = a.replace(/^[A-Za-z]+\d+\s*-\s*/, '').trim()
+    const limpoB = b.replace(/^[A-Za-z]+\d+\s*-\s*/, '').trim()
     return limpoA.localeCompare(limpoB, 'pt-BR', { numeric: true, sensitivity: 'base' })
   })
 })
