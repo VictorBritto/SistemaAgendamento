@@ -1062,9 +1062,13 @@ const salvarNovoCurso = async () => {
 }
 
 const salvarNovoPreset = async () => {
-  if (!novoPresetNome.value.trim()) return
+  if (!novoPresetNome.value.trim()) {
+    Swal.fire('Atenção', 'Informe um nome para o preset.', 'warning')
+    return
+  }
   
-  if (!form.dataInicio || !form.horaInicio || !form.horaFim || !form.tipoAgendamento) {
+  const periodosValidos = (form.periodos || []).filter(p => p.dataInicio)
+  if (periodosValidos.length === 0 || !form.horaInicio || !form.horaFim || !form.tipoAgendamento) {
     Swal.fire('Atenção', 'Preencha ao menos o modelo de distribuição, data inicial, hora de início e hora de término para salvar um preset.', 'warning')
     return
   }
@@ -1077,7 +1081,7 @@ const salvarNovoPreset = async () => {
   try {
     const presetData = {
       tipoAgendamento: form.tipoAgendamento,
-      periodos: JSON.parse(JSON.stringify(form.periodos)),
+      periodos: JSON.parse(JSON.stringify(periodosValidos)),
       diasSemana: [...form.diasSemana],
       horaInicio: form.horaInicio,
       horaFim: form.horaFim
@@ -1102,10 +1106,19 @@ const carregarPreset = () => {
     const data = JSON.parse(jsonStr)
     form.tipoAgendamento = data.tipoAgendamento || ''
     
-    if (data.periodos) {
-      form.periodos = data.periodos
+    if (data.periodos && data.periodos.length > 0) {
+      form.periodos = data.periodos.map(p => ({ dataInicio: p.dataInicio || '', dataFim: p.dataFim || '' }))
     } else {
       form.periodos = [{ dataInicio: data.dataInicio || '', dataFim: data.dataFim || '' }]
+    }
+
+    const primeiraData = form.periodos[0]?.dataInicio
+    if (primeiraData) {
+      if (primeiraData >= configsSemestre.sem2Inicio && primeiraData <= configsSemestre.sem2Fim) {
+        semestreAtivo.value = '2'
+      } else if (primeiraData >= configsSemestre.sem1Inicio && primeiraData <= configsSemestre.sem1Fim) {
+        semestreAtivo.value = '1'
+      }
     }
     
     form.diasSemana = data.diasSemana || []
